@@ -1,4 +1,4 @@
-import React from 'react';
+import { BASE_URL } from '../utils/Services';
 import {
   View,
   Text,
@@ -7,261 +7,196 @@ import {
   ScrollView,
   Dimensions,
   TouchableOpacity,
-  LinearGradient,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 
 const { width } = Dimensions.get('window');
 
 function Lecture() {
   const navigation = useNavigation();
+  const [lectures, setLectures] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const lectureData = [
-    {
-      id: 1,
-      image: require('../assets/thumbnails/lec1.jpg'),
-      title: 'HTML',
-      description: 'Intro to HTML',
-      play: 'playcircleo',
-      progress: 85,
-      lessons: 4,
-      duration: '2h 30m',
-      difficulty: 'Beginner',
-      color: '#FF6B6B',
-      secondaryColor: '#FF8E8E',
-      playlist: [
-        { id: '1', title: 'Installing VS Code & How Websites Work', videoUrl: 'https://youtu.be/tVzUXW6siu0?si=NEOMketrXvDJxRMQ' },
-        { id: '2', title: 'Your First HTML Website ', videoUrl: 'https://youtu.be/kJEsTjH5mVg?si=vuHybLfaigU2GUEd' },
-        { id: '3', title: 'Basic Structure of an HTML Website ', videoUrl: 'https://youtu.be/BGeDBfCIqas?si=ESFEh3CtnIn8i9T-' },
-        { id: '4', title: 'Heading, Paragraphs and Links', videoUrl: 'https://youtu.be/nXba2-mgn1k?si=joclgP03i0iZwuF-' },
-      ],
-    },
-    {
-      id: 2,
-      image: require('../assets/thumbnails/lec2.jpg'),
-      title: 'CSS',
-      description: 'CSS Basics',
-      play: 'playcircleo',
-      progress: 60,
-      lessons: 4,
-      duration: '3h 15m',
-      difficulty: 'Beginner',
-      color: '#4ECDC4',
-      secondaryColor: '#6ED5CC',
-      playlist: [
-        { id: '1', title: 'CSS Tutorial: Introduction to CSS ', videoUrl: 'https://youtu.be/ua24185-rcw?si=Ejt0hP4s11cZlMiL' },
-        { id: '2', title: 'CSS Tutorial: Inline, Internal & External CSS', videoUrl: 'https://youtu.be/ArUL-He_AN0?si=nzTOhz6xr2ecgcCa' },
-        { id: '3', title: 'CSS Tutorial: Selectors in CSS ', videoUrl: 'https://youtu.be/oPPym7UaSIo?si=Fh9yDBGC2StyS3vF' },
-        { id: '4', title: 'CSS Tutorial: Using Chrome Developer Tools  ', videoUrl: 'https://youtu.be/buxedopZbKM?si=CZWTjIxhmFgpsczC' },
-      ],
-    },
-    {
-      id: 3,
-      image: require('../assets/thumbnails/lec3.png'),
-      title: 'JavaScript',
-      description: 'JS Basics',
-      play: 'playcircleo',
-      progress: 30,
-      lessons: 3,
-      duration: '4h 20m',
-      difficulty: 'Intermediate',
-      color: '#FFD93D',
-      secondaryColor: '#FFE066',
-      playlist: [
-        { id: '1', title: 'What is JavaScript?', videoUrl: 'https://example.com/js1' },
-        { id: '2', title: 'Variables in JS', videoUrl: 'https://example.com/js2' },
-        { id: '3', title: 'Functions & Events', videoUrl: 'https://example.com/js3' },
-      ],
-    },
-    {
-      id: 4,
-      image: require('../assets/thumbnails/lec4.png'),
-      title: 'Bootstrap',
-      description: 'Bootstrap Basics',
-      play: 'playcircleo',
-      progress: 0,
-      lessons: 3,
-      duration: '2h 45m',
-      difficulty: 'Beginner',
-      color: '#A8E6CF',
-      secondaryColor: '#B8EBD7',
-      playlist: [
-        { id: '1', title: 'Intro to Bootstrap', videoUrl: 'https://example.com/bs1' },
-        { id: '2', title: 'Bootstrap Grid System', videoUrl: 'https://example.com/bs2' },
-        { id: '3', title: 'Components & Layout', videoUrl: 'https://example.com/bs3' },
-      ],
-    },
-    {
-      id: 5,
-      image: require('../assets/thumbnails/lec5.png'),
-      title: 'Python Django',
-      description: 'Python Django Basics',
-      play: 'playcircleo',
-      progress: 15,
-      lessons: 3,
-      duration: '5h 30m',
-      difficulty: 'Advanced',
-      color: '#B19CD9',
-      secondaryColor: '#C1A8E1',
-      playlist: [
-        { id: '1', title: 'Intro to Django', videoUrl: 'https://example.com/django1' },
-        { id: '2', title: 'Django Models', videoUrl: 'https://example.com/django2' },
-        { id: '3', title: 'Templates & Views', videoUrl: 'https://example.com/django3' },
-      ],
-    },
-    {
-      id: 6,
-      image: require('../assets/thumbnails/lec6.png'),
-      title: 'PHP',
-      description: 'PHP Basics',
-      play: 'playcircleo',
-      progress: 45,
-      lessons: 3,
-      duration: '3h 10m',
-      difficulty: 'Intermediate',
-      color: '#FFB6C1',
-      secondaryColor: '#FFC4CB',
-      playlist: [
-        { id: '1', title: 'PHP Syntax', videoUrl: 'https://example.com/php1' },
-        { id: '2', title: 'PHP Forms & Variables', videoUrl: 'https://example.com/php2' },
-        { id: '3', title: 'PHP with MySQL', videoUrl: 'https://example.com/php3' },
-      ],
-    },
-    {
-      id: 7,
-      image: require('../assets/thumbnails/lec7.png'),
-      title: '.NET',
-      description: '.Net Basics',
-      play: 'playcircleo',
-      progress: 70,
-      lessons: 3,
-      duration: '4h 50m',
-      difficulty: 'Advanced',
-      color: '#87CEEB',
-      secondaryColor: '#9BD5EE',
-      playlist: [
-        { id: '1', title: 'Introduction to .NET', videoUrl: 'https://example.com/net1' },
-        { id: '2', title: 'ASP.NET Basics', videoUrl: 'https://example.com/net2' },
-        { id: '3', title: 'MVC Architecture', videoUrl: 'https://example.com/net3' },
-      ],
-    },
-  ];
+  useEffect(() => {
+    fetchLectures();
+  }, []);
+
+  const fetchLectures = async () => {
+    try {
+      const res = await axios.get(`${BASE_URL}/admin-playlist-all`); 
+      const result = res?.data;
+      if (Array.isArray(result)) {
+        setLectures(result);
+      } else {
+        setLectures([]);
+      }
+    } catch (error) {
+      console.error('Error fetching lectures:', error.message);
+      setLectures([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCardPress = (lecture) => {
-    navigation.navigate('PlayList', { topic: lecture.title, playlist: lecture.playlist });
+    navigation.navigate('PlayList', { 
+      topic: lecture.title,  
+      playlist: lecture.videos 
+    });
+  };
+  
+
+  const handleViewAllPress = () => {
+    // Navigate to a full courses screen
+    navigation.navigate('AllCourses');
   };
 
   const getDifficultyColor = (difficulty) => {
-    switch (difficulty) {
-      case 'Beginner': return '#4CAF50';
-      case 'Intermediate': return '#FF9800';
-      case 'Advanced': return '#F44336';
+    switch (difficulty?.toLowerCase()) {
+      case 'beginner': return '#4CAF50';
+      case 'intermediate': return '#FF9800';
+      case 'advanced': return '#F44336';
       default: return '#757575';
     }
   };
 
-  const renderCard = (item) => (
-    <TouchableOpacity 
-      key={item.id} 
-      style={[styles.card, { borderTopColor: item.color }]} 
+  const getVideoCount = (videos) => {
+    return Array.isArray(videos) ? videos.length : 0;
+  };
+
+  const calculateProgress = (videos) => {
+    // This is a placeholder calculation
+    // You can implement actual progress tracking based on your app's logic
+    return Math.floor(Math.random() * 100);
+  };
+
+  const renderCard = (item, index) => (
+    <TouchableOpacity
+      key={item.id || index}
+      style={[styles.card, { borderTopColor: item.color || '#007AFF' }]}
       onPress={() => handleCardPress(item)}
+      activeOpacity={0.8}
     >
-      {/* Header Section */}
       <View style={styles.cardHeader}>
         <View style={styles.imageContainer}>
-          <Image source={item.image} style={styles.cardImage} />
-          <View style={[styles.playOverlay, { backgroundColor: item.color + '20' }]}>
-            <Icon name="play" size={24} color={item.color} />
+          <Image 
+            source={{ uri: item.image }} 
+            style={styles.cardImage} 
+            defaultSource={require('../assets/icon.png')} 
+            onError={(e) => console.log('Image load error:', e.nativeEvent.error)}
+          />
+          <View style={[styles.playOverlay, { backgroundColor: (item.color || '#007AFF') + '20' }]}>
+            <Icon name="play" size={24} color={item.color || '#007AFF'} />
           </View>
         </View>
-        
-        {/* Difficulty Badge */}
         <View style={[styles.difficultyBadge, { backgroundColor: getDifficultyColor(item.difficulty) }]}>
-          <Text style={styles.difficultyText}>{item.difficulty}</Text>
+          <Text style={styles.difficultyText}>{item.difficulty || 'Beginner'}</Text>
         </View>
       </View>
 
-      {/* Content Section */}
       <View style={styles.cardContent}>
-        <Text style={styles.cardTitle}>{item.title}</Text>
-        <Text style={styles.cardDescription}>{item.description}</Text>
-        
-        {/* Stats Row */}
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {item.title || 'Course Title'}
+        </Text>
+        <Text style={styles.cardDescription} numberOfLines={2}>
+          {item.description || 'Course description not available'}
+        </Text>
+
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Icon name="book" size={12} color="#666" />
-            <Text style={styles.statText}>{item.lessons} lessons</Text>
+            <Text style={styles.statText}>
+              {getVideoCount(item.videos)} lessons
+            </Text>
           </View>
           <View style={styles.statItem}>
             <Icon name="clockcircleo" size={12} color="#666" />
-            <Text style={styles.statText}>{item.duration}</Text>
+            <Text style={styles.statText}>{item.duration || 'N/A'}</Text>
           </View>
         </View>
 
-        {/* Progress Section */}
         <View style={styles.progressSection}>
           <View style={styles.progressHeader}>
             <Text style={styles.progressLabel}>Progress</Text>
-            <Text style={[styles.progressPercent, { color: item.color }]}>
-              {item.progress}%
+            <Text style={[styles.progressPercent, { color: item.color || '#007AFF' }]}>
+              {item.progress || calculateProgress(item.videos)}%
             </Text>
           </View>
           <View style={styles.progressBar}>
-            <View 
+            <View
               style={[
-                styles.progressFill, 
-                { 
-                  width: `${item.progress}%`, 
-                  backgroundColor: item.color 
-                }
-              ]} 
+                styles.progressFill,
+                {
+                  width: `${item.progress || calculateProgress(item.videos)}%`,
+                  backgroundColor: item.color || '#007AFF',
+                },
+              ]}
             />
           </View>
         </View>
 
-        {/* Action Button */}
-        <TouchableOpacity 
-          style={[styles.actionButton, { backgroundColor: item.color }]}
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: item.color || '#007AFF' }]}
           onPress={() => handleCardPress(item)}
         >
           <Text style={styles.actionButtonText}>
-            {item.progress > 0 ? 'Continue' : 'Start'}
+            {(item.progress || 0) > 0 ? 'Continue' : 'Start'}
           </Text>
           <Icon name="arrowright" size={16} color="#fff" />
         </TouchableOpacity>
       </View>
 
-      {/* Floating Elements */}
-      <View style={[styles.floatingDot, { backgroundColor: item.secondaryColor }]} />
-      <View style={[styles.floatingDot2, { backgroundColor: item.color + '30' }]} />
+      <View style={[styles.floatingDot, { backgroundColor: item.secondaryColor || '#e3f2fd' }]} />
+      <View style={[styles.floatingDot2, { backgroundColor: (item.color || '#007AFF') + '30' }]} />
     </TouchableOpacity>
   );
 
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.loadingContainer]}>
+        <ActivityIndicator size="large" color="#007AFF" />
+        <Text style={styles.loadingText}>Loading courses...</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.subHeading}>📚 Recent Lectures</Text>
         <View style={styles.headerStats}>
-          <Text style={styles.statsText}>{lectureData.length} Courses</Text>
+          <Text style={styles.statsText}>
+            {Array.isArray(lectures) ? lectures.length : 0} Courses
+          </Text>
         </View>
       </View>
 
-      {/* Cards Scroll */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         decelerationRate="fast"
-        snapToInterval={200}
+        snapToInterval={240}
         snapToAlignment="start"
       >
-        {lectureData.map(renderCard)}
+        {Array.isArray(lectures) && lectures.length > 0 ? (
+          lectures.map(renderCard)
+        ) : (
+          <View style={styles.emptyState}>
+            <Icon name="book" size={48} color="#ccc" />
+            <Text style={styles.emptyText}>No courses available</Text>
+          </View>
+        )}
       </ScrollView>
 
-      {/* Footer */}
-      <TouchableOpacity style={styles.viewAllButton}>
+      <TouchableOpacity 
+        style={styles.viewAllButton}
+        onPress={handleViewAllPress}
+      >
         <Text style={styles.viewAllText}>View All Courses</Text>
         <Icon name="arrowright" size={16} color="#007AFF" />
       </TouchableOpacity>
@@ -277,6 +212,16 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: 12,
     paddingVertical: 8,
+  },
+  loadingContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: 200,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#666',
   },
   header: {
     flexDirection: 'row',
@@ -305,25 +250,37 @@ const styles = StyleSheet.create({
     paddingLeft: 2,
     paddingRight: 12,
   },
- card: {
-  width: 240, 
-  height: 260,
-  marginHorizontal: 8,
-  backgroundColor: '#ffffff',
-  borderRadius: 20,
-  overflow: 'hidden',
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 8 },
-  shadowOpacity: 0.15,
-  shadowRadius: 20,
-  elevation: 1,
-  borderTopWidth: 4,
-  position: 'relative',
-},
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: width - 24,
+    height: 200,
+  },
+  emptyText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#999',
+    textAlign: 'center',
+  },
+  card: {
+    width: 240,
+    height: 260,
+    marginHorizontal: 8,
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 1,
+    borderTopWidth: 4,
+    position: 'relative',
+  },
   cardHeader: {
-  position: 'relative',
-  height: 110,
-},
+    position: 'relative',
+    height: 110,
+  },
   imageContainer: {
     width: '100%',
     height: '100%',
@@ -343,7 +300,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    backdropFilter: 'blur(10px)',
   },
   difficultyBadge: {
     position: 'absolute',
@@ -358,9 +314,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '600',
   },
- cardContent: {
-  padding: 12, 
-},
+  cardContent: {
+    padding: 12,
+  },
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
